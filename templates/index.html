@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌦️ ML Predictor — Cinematic Edition</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- GLOBAL FX: noise & vignette -->
+  <div class="fx fx-noise" aria-hidden="true"></div>
+  <div class="fx fx-vignette" aria-hidden="true"></div>
+
+  <!-- SUN MODE LAYERS -->
+  <div class="sun sky sun-gradient" aria-hidden="true"></div>
+  <div class="sun sun-core" aria-hidden="true"></div>
+  <div class="sun lensflare lf1" aria-hidden="true"></div>
+  <div class="sun lensflare lf2" aria-hidden="true"></div>
+  <div class="sun lensflare lf3" aria-hidden="true"></div>
+  <div class="sun beams">
+    <div class="beam b1"></div>
+    <div class="beam b2"></div>
+    <div class="beam b3"></div>
+    <div class="beam b4"></div>
+  </div>
+  <div class="sun dust" aria-hidden="true"></div>
+  <div class="sun rainbow" aria-hidden="true"></div>
+
+  <!-- RAIN MODE LAYERS -->
+  <div class="rain sky rain-gradient" aria-hidden="true"></div>
+  <div class="rain parallax-clouds">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+  <div class="rain rain-depth d1" aria-hidden="true"></div>
+  <div class="rain rain-depth d2" aria-hidden="true"></div>
+  <div class="rain rain-depth d3" aria-hidden="true"></div>
+  <div class="rain lightning" aria-hidden="true"></div>
+  <div class="rain wet-glass" aria-hidden="true"></div>
+  <div class="rain puddle" aria-hidden="true"></div>
+
+  <!-- APP -->
+  <section class="panel hero tilt" id="tilt">
+    <div class="brand">
+      <div class="logo">⛅</div>
+      <div class="title">
+        <h1>ML Model Predictor</h1>
+        <p>ฉากสภาพอากาศระดับภาพยนตร์ เปลี่ยนตามคลาสที่โมเดลทำนาย</p>
+      </div>
+    </div>
+    <div class="mode-preview">
+      <label class="switch">
+        <input type="checkbox" id="previewToggle">
+        <span class="slider"></span>
+      </label>
+      <span class="switch-label">Preview scene</span>
+      <div class="chip-group">
+        <button class="chip" data-scene="sun">☀️ Sun</button>
+        <button class="chip" data-scene="rain">🌧️ Rain</button>
+        <button class="chip" data-scene="auto" aria-pressed="true">🤖 Auto</button>
+      </div>
+    </div>
+  </section>
+  
+      
+      <!-- Excel Upload Section -->
+      <section class="panel panel--compact">
+        <h3 class="section-title">📊 อัปโหลดไฟล์ Excel (ประมวลผลแบบ Batch)</h3>
+        <form id="excel-upload-form" enctype="multipart/form-data" class="upload-inline">
+          <label class="file-input-label">
+            <input type="file" id="excel-file" accept=".xlsx,.xls" required>
+            <span class="file-icon">📁</span>
+            <span class="file-text">เลือกไฟล์ Excel</span>
+          </label>
+          <button type="submit" class="btn primary">🚀 ประมวลผลข้อมูล</button>
+        </form>
+        <div id="upload-result" class="upload-result"></div>
+      </section>
+
+    <section class="panel grid layout-two-cols">
+        <form id="predict-form" class="card form">
+          <h3 class="section-title">ใส่ค่าพยากรณ์</h3>
+          <div class="grid2">
+          <label>cloudhigh <input type="number" step="any" id="cloudhigh" value="50"></label>
+          <label>cloudlow <input type="number" step="any" id="cloudlow" value="30"></label>
+          <label>cloudmed <input type="number" step="any" id="cloudmed" value="40"></label>
+          <label>rh (%) <input type="number" step="any" id="rh" value="70"></label>
+          <label>slp (hPa) <input type="number" step="any" id="slp" value="1013"></label>
+          <label>tc (°C) <input type="number" step="any" id="tc" value="25"></label>
+          <label>ws10m <input type="number" step="any" id="ws10m" value="5"></label>
+          <label>ws200 <input type="number" step="any" id="ws200" value="15"></label>
+          <label>ws500 <input type="number" step="any" id="ws500" value="12"></label>
+          <label>ws700 <input type="number" step="any" id="ws700" value="8"></label>
+          <label>ws850 <input type="number" step="any" id="ws850" value="6"></label>
+          <label>ws925 <input type="number" step="any" id="ws925" value="4"></label>
+          <label>wd10m <input type="number" step="any" id="wd10m" value="180"></label>
+          <label>wd200 <input type="number" step="any" id="wd200" value="270"></label>
+          <label>wd500 <input type="number" step="any" id="wd500" value="250"></label>
+          <label>wd700 <input type="number" step="any" id="wd700" value="200"></label>
+          <label>wd850 <input type="number" step="any" id="wd850" value="180"></label>
+          <label>wd925 <input type="number" step="any" id="wd925" value="160"></label>
+          <label>rain (mm) <input type="number" step="any" id="rain" value="0.0"></label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn primary">Predict</button>
+          <button type="reset" class="btn ghost">Reset</button>
+        </div>
+      </form>
+
+      <div class="card result">
+        <div class="result-header">
+          <span class="badge">ผลลัพธ์</span>
+          <div class="status-dot" id="statusDot"></div>
+        </div>
+        <pre id="result">[ยังไม่มีผลลัพธ์]</pre>
+        <div id="summary" class="summary"></div>
+      </div>
+    </section>
+
+  <script>
+    // --- Utility ---
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const wrapDeg = (v) => ((v % 360) + 360) % 360;
+
+    const resultEl = document.getElementById("result");
+    const summaryEl = document.getElementById("summary");
+    const statusDot = document.getElementById("statusDot");
+
+    const body = document.body;
+    let previewMode = false;
+    let forcedScene = "auto";
+
+    // Tilt micro-interaction
+    const tilt = document.getElementById("tilt");
+    tilt.addEventListener("mousemove", (e)=>{
+      const r = tilt.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const rx = (y - 0.5) * -6;
+      const ry = (x - 0.5) *  8;
+      tilt.style.setProperty("--rx", rx.toFixed(2) + "deg");
+      tilt.style.setProperty("--ry", ry.toFixed(2) + "deg");
+    });
+    tilt.addEventListener("mouseleave", ()=>{
+      tilt.style.setProperty("--rx", "0deg");
+      tilt.style.setProperty("--ry", "0deg");
+    });
+
+    // Preview controls
+    document.getElementById("previewToggle").addEventListener("change", (e)=>{
+      previewMode = e.target.checked;
+      if (!previewMode){ forcedScene = "auto"; }
+      applyScene("auto");
+      setPressedChip(forcedScene);
+    });
+    document.querySelectorAll(".chip").forEach(ch=>{
+      ch.addEventListener("click", ()=>{
+        if (!previewMode) return; // chips active only in preview
+        forcedScene = ch.dataset.scene;
+        setPressedChip(forcedScene);
+        applyScene(forcedScene);
+      });
+    });
+    function setPressedChip(scene){
+      document.querySelectorAll(".chip").forEach(ch=> ch.removeAttribute("aria-pressed"));
+      const el = document.querySelector(`.chip[data-scene="${scene}"]`);
+      if (el) el.setAttribute("aria-pressed","true");
+    }
+
+    // Choose class from API
+    function pickClassFromResponse(data){
+      const label = data.class ?? data.label ?? data.prediction ?? data.y_pred ?? null;
+      if (typeof label === "string"){
+        const l = label.toLowerCase();
+        if (/(rain|ฝน|wet|storm)/.test(l)) return "rain";
+        if (/(sun|แดด|clear|bright)/.test(l)) return "sun";
+      }
+      const pr = data.prob_rain ?? data.p_rain ?? (Array.isArray(data.proba) ? data.proba[1] : null);
+      if (typeof pr === "number") return pr >= 0.5 ? "rain" : "sun";
+      const text = JSON.stringify(data).toLowerCase();
+      if (text.includes("rain")) return "rain";
+      return "sun";
+    }
+
+    // Apply cinematic scene
+    function applyScene(requested){
+      // Resolve scene
+      let scene = requested;
+      if (requested === "auto"){
+        // keep current until next prediction
+        scene = body.dataset.scene || "sun";
+      }
+      body.dataset.scene = scene;
+
+      // toggle class hooks
+      body.classList.remove("is-rain","is-sun");
+      body.classList.add(scene === "rain" ? "is-rain" : "is-sun");
+
+      // toggle layer visibility via data attributes handled by CSS
+    }
+
+    // Submit
+    document.getElementById("predict-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        cloudhigh: parseFloat(document.getElementById("cloudhigh").value) || 0,
+        cloudlow: parseFloat(document.getElementById("cloudlow").value) || 0,
+        cloudmed: parseFloat(document.getElementById("cloudmed").value) || 0,
+        rh: clamp(parseFloat(document.getElementById("rh").value) || 0, 0, 100),
+        slp: parseFloat(document.getElementById("slp").value) || 0,
+        tc: parseFloat(document.getElementById("tc").value) || 0,
+        ws10m: parseFloat(document.getElementById("ws10m").value) || 0,
+        ws200: parseFloat(document.getElementById("ws200").value) || 0,
+        ws500: parseFloat(document.getElementById("ws500").value) || 0,
+        ws700: parseFloat(document.getElementById("ws700").value) || 0,
+        ws850: parseFloat(document.getElementById("ws850").value) || 0,
+        ws925: parseFloat(document.getElementById("ws925").value) || 0,
+        wd10m: wrapDeg(parseFloat(document.getElementById("wd10m").value) || 0),
+        wd200: wrapDeg(parseFloat(document.getElementById("wd200").value) || 0),
+        wd500: wrapDeg(parseFloat(document.getElementById("wd500").value) || 0),
+        wd700: wrapDeg(parseFloat(document.getElementById("wd700").value) || 0),
+        wd850: wrapDeg(parseFloat(document.getElementById("wd850").value) || 0),
+        wd925: wrapDeg(parseFloat(document.getElementById("wd925").value) || 0),
+        rain: Math.max(0, parseFloat(document.getElementById("rain").value) || 0),
+      };
+
+      statusDot.dataset.state = "loading";
+      resultEl.textContent = "⏳ กำลังพยากรณ์...";
+      summaryEl.textContent = "";
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (data.error){
+          statusDot.dataset.state = "error";
+          resultEl.textContent = "❌ " + data.error;
+          if (!previewMode) applyScene("sun");
+          return;
+        }
+
+        statusDot.dataset.state = "ok";
+        resultEl.textContent = JSON.stringify(data, null, 2);
+
+        const cls = previewMode && forcedScene!=="auto" ? forcedScene : pickClassFromResponse(data);
+        body.dataset.scene = cls;
+        applyScene(cls);
+
+        const prob = (typeof data.prob_rain === "number" ? data.prob_rain :
+                      typeof data.p_rain === "number" ? data.p_rain :
+                      Array.isArray(data.proba) ? data.proba[1] : null);
+        let txt = cls === "rain" ? "🌧️ โมเดลคาดว่า \"ฝนตก\"" : "☀️ โมเดลคาดว่า \"แดดออก/ปลอดโปร่ง\"";
+        if (typeof prob === "number") txt += ` (โอกาสฝน ~ ${(prob*100).toFixed(1)}%)`;
+        summaryEl.textContent = txt;
+
+        // celebratory micro FX when sunny
+        if (cls === "sun") sparkle();
+
+      } catch (err){
+        statusDot.dataset.state = "error";
+        resultEl.textContent = "❌ Network/JS error: " + err.message;
+        if (!previewMode) applyScene("sun");
+      }
+    });
+
+    // Excel Upload Handler
+    document.getElementById("excel-upload-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const fileInput = document.getElementById("excel-file");
+      const resultDiv = document.getElementById("upload-result");
+      
+      if (!fileInput.files[0]) {
+        resultDiv.innerHTML = "❌ กรุณาเลือกไฟล์ Excel";
+        return;
+      }
+      
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      
+      resultDiv.innerHTML = "⏳ กำลังประมวลผลข้อมูล...";
+      
+      try {
+        const response = await fetch("/upload-excel", {
+          method: "POST",
+          body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          resultDiv.innerHTML = `❌ เกิดข้อผิดพลาด: ${data.error}`;
+        } else {
+          resultDiv.innerHTML = `
+            <div class="success-message">
+              <h4>✅ ${data.message}</h4>
+              <p>📊 จำนวนแถวทั้งหมด: ${data.total_rows}</p>
+              <p>✅ ประมวลผลสำเร็จ: ${data.successful_predictions}</p>
+              <p>❌ เกิดข้อผิดพลาด: ${data.errors}</p>
+              <a href="${data.download_url}" class="download-btn" download>📥 ดาวน์โหลดผลลัพธ์</a>
+            </div>
+            <div class="preview-results">
+              <h5>ตัวอย่างผลลัพธ์ (10 แถวแรก):</h5>
+              <pre>${JSON.stringify(data.results, null, 2)}</pre>
+            </div>
+          `;
+        }
+      } catch (err) {
+        resultDiv.innerHTML = `❌ เกิดข้อผิดพลาด: ${err.message}`;
+      }
+    });
+
+    // Sparkle FX
+    function sparkle(){
+      const n = 18;
+      for (let i=0;i<n;i++){
+        const s = document.createElement("span");
+        s.className = "spark";
+        s.style.left = (Math.random()*100)+"%";
+        s.style.top  = (20 + Math.random()*20)+"%";
+        s.style.setProperty("--dur", (2+Math.random()*1.8).toFixed(2)+"s");
+        document.body.appendChild(s);
+        setTimeout(()=> s.remove(), 2600);
+      }
+    }
+  </script>
+</body>
+</html>

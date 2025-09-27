@@ -1,0 +1,28 @@
+[
+    "cloudhigh",
+    "cloudlow",
+    "cloudmed",
+    "rh",
+    "slp",
+    "tc",
+    "ws10m",
+    "ws200",
+    "ws500",
+    "ws700",
+    "ws850",
+    "ws925",
+    "rain_log",
+    "wd10m_sin",
+    "wd10m_cos",
+    "wd200_sin",
+    "wd200_cos",
+    "wd500_sin",
+    "wd500_cos",
+    "wd700_sin",
+    "wd700_cos",
+    "wd850_sin",
+    "wd850_cos",
+    "wd925_sin",
+    "wd925_cos"
+  ]
+  
